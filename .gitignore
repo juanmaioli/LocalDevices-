@@ -1,0 +1,4 @@
+uploads/
+.dev/
+node_modules/
+.env

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalDevices - Escáner de Red</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #121212; color: #e0e0e0; }
+        .card { background-color: #1e1e1e; border: 1px solid #333; color: #e0e0e0; margin-bottom: 10px; }
+        .btn-scan { position: fixed; bottom: 20px; right: 20px; width: 70px; height: 70px; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,255,127,0.3); z-index: 1000; }
+        .vendor-badge { font-size: 0.75rem; background-color: #2c3e50; }
+        .mac-text { font-family: monospace; color: #00ff7f; }
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; flex-direction: column; align-items: center; justify-content: center; }
+        .navbar { background-color: #1e1e1e !important; border-bottom: 2px solid #00ff7f; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark bg-dark sticky-top">
+    <div class="container-fluid">
+        <span class="navbar-brand mb-0 h1">
+            <i class="bi bi-broadcast"></i> LocalDevices
+        </span>
+    </div>
+</nav>
+
+<div class="container mt-4 pb-5">
+    <div id="status-alert" class="alert alert-info d-none" role="alert"></div>
+    
+    <h2 class="h5 mb-3"><i class="bi bi-list-ul"></i> Dispositivos Conocidos</h2>
+    <div id="device-list" class="row">
+        <!-- Los dispositivos se cargarán aquí -->
+        <div class="text-center mt-5">
+            <p class="text-muted">Cargando dispositivos...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay de Carga -->
+<div id="loading" class="loading-overlay">
+    <div class="spinner-border text-success" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Escanenando...</span>
+    </div>
+    <p class="mt-3 h5">Escaneando red local...</p>
+    <p class="small text-muted text-center px-4">Esto puede tardar unos segundos dependiendo de tu red.</p>
+</div>
+
+<!-- Botón Flotante -->
+<button id="btnScan" class="btn btn-success btn-scan" aria-label="Escanear red">
+    <i class="bi bi-search h3"></i>
+</button>
+
+<!-- Toast de Notificación -->
+<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
+    <div id="scanToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                ¡Escaneo completado!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
