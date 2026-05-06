@@ -27,6 +27,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Cargar dispositivos al iniciar
     fetchDevices();
 
+    // Convertir Hostname a minúsculas automáticamente mientras se escribe
+    document.getElementById('edit-hostname').addEventListener('input', function() {
+        this.value = this.value.toLowerCase();
+    });
+
     function initDataTable() {
         table = $('#devicesTable').DataTable({
             language: {
@@ -113,6 +118,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Evento para copiar al portapapeles
+    $(document).on('click', '.btn-copy', function() {
+        const targetId = $(this).data('target');
+        const text = document.getElementById(targetId).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            const originalHtml = $(this).html();
+            $(this).html('<i class="bi bi-check2 text-success"></i>');
+            setTimeout(() => { $(this).html(originalHtml); }, 2000);
+        });
+    });
+
     // Evento para abrir el modal al hacer clic en el botón de edición o en el nombre
     $(document).on('click', '.btn-edit, .clickable-name', function() {
         const mac = $(this).data('mac');
@@ -148,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const mac = document.getElementById('edit-mac').value;
         const updatedData = {
             ld_ip: document.getElementById('edit-ip').value,
-            ld_hostname: document.getElementById('edit-hostname').value,
+            ld_hostname: document.getElementById('edit-hostname').value.toLowerCase(),
             ld_name: document.getElementById('edit-name').value,
             ld_vendor: document.getElementById('edit-vendor').value,
             ld_model: document.getElementById('edit-model').value,

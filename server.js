@@ -19,7 +19,7 @@ app.use(express.static('client'));
 
 // --- Sentencias Preparadas (Optimizadas fuera del loop) ---
 const selectBrandStmt = db.prepare('SELECT mb_brand FROM mac_brands WHERE mb_prefix = ?');
-const selectDeviceStmt = db.prepare('SELECT ld_mac FROM localdevices WHERE ld_mac = ?');
+const selectDeviceStmt = db.prepare('SELECT ld_mac, ld_hostname FROM localdevices WHERE ld_mac = ?');
 const updateDeviceStmt = db.prepare(`
     UPDATE localdevices 
     SET ld_ip = ?, ld_hostname = ?, ld_last_seen = CURRENT_TIMESTAMP, ld_vendor = ?, ld_status = ?
@@ -122,9 +122,17 @@ app.post('/api/scan', async (req, res) => {
                 const vendor = getVendor(d.mac);
                 const existing = selectDeviceStmt.get(d.mac);
                 if (existing) {
-                    updateDeviceStmt.run(d.ip, d.name, vendor, 'online', d.mac);
+                    let hostnameToUpdate = d.name ? d.name.toLowerCase() : d.name;
+                    
+                    // Si ya tenemos un hostname real y el nuevo es '?', mantenemos el viejo
+                    if (existing.ld_hostname && existing.ld_hostname !== '?' && hostnameToUpdate === '?') {
+                        hostnameToUpdate = existing.ld_hostname;
+                    }
+                    
+                    updateDeviceStmt.run(d.ip, hostnameToUpdate, vendor, 'online', d.mac);
                 } else {
-                    insertDeviceStmt.run(d.ip, d.name, d.name, '📺', d.mac, vendor, 'nuevo');
+                    const normalizedHost = d.name ? d.name.toLowerCase() : d.name;
+                    insertDeviceStmt.run(d.ip, normalizedHost, normalizedHost, '📺', d.mac, vendor, 'nuevo');
                 }
             }
         });
