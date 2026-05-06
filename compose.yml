@@ -1,0 +1,16 @@
+services:
+  localdevices:
+    build: .
+    container_name: localdevices-app
+    restart: unless-stopped
+    # CRÍTICO: Usar network_mode: host para que el contenedor pueda
+    # realizar escaneos ARP en la red física del host.
+    network_mode: host
+    volumes:
+      # Persistencia de la base de datos de dispositivos y marcas
+      - ./database.sqlite:/app/database.sqlite
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

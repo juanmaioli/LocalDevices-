@@ -1,7 +1,7 @@
 {
   "name": "localdevices",
-  "version": "1.4.0",
-  "description": "Suite profesional de escaneo, auditoría y análisis de red local",
+  "version": "1.5.0",
+  "description": "Suite profesional de escaneo, auditoría y análisis de red local con soporte Docker",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
