@@ -58,4 +58,18 @@ El descubrimiento de dispositivos en una red local se basa principalmente en un 
   definido.
 
   ¿Querés que aplique este ajuste ahora para intentar "ver" al router? 🚀🐳📡✨🟢
-▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+
+
+
+
+  4. 🔔 Alertas de Intrusos (Watchdog)
+  Un modo "Guardia":
+   * Si hacés un escaneo y aparece un dispositivo NUEVO (que no estaba en la DB), que la
+     app haga sonar una pequeña alarma o te mande una notificación push al navegador.
+   * Ideal para saber si un vecino se colgó de tu Wi-Fi.
+
+  ---
+
+  ¿Cuál te gusta más? Si me das el OK, podemos arrancar con la que prefieras. La de
+  Exportación es la más rápida, la de Wake-on-LAN es la más "técnica/pro" y la del
+  Dashboard es la que mejor queda visualmente. 🚀🐳📡✨🛡️📊

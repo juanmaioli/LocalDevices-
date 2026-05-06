@@ -1,7 +1,7 @@
 {
   "name": "localdevices",
-  "version": "1.3.0",
-  "description": "Aplicación profesional de escaneo y auditoría de red local con interfaz Premium Dark",
+  "version": "1.4.0",
+  "description": "Suite profesional de escaneo, auditoría y análisis de red local",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
