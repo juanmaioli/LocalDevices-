@@ -1,13 +1,17 @@
-# Usar una imagen ligera de Node.js
-FROM node:20-slim
+# Usar una imagen ultra-ligera de Node.js basada en Alpine Linux
+FROM node:20-alpine
 
-# Instalar dependencias del sistema necesarias para el escaneo de red
-RUN apt-get update && apt-get install -y \
+# Instalar dependencias del sistema necesarias para el escaneo de red en Alpine
+# apk es el gestor de paquetes de Alpine
+RUN apk add --no-cache \
     nmap \
     iproute2 \
     net-tools \
-    iputils-ping \
-    && rm -rf /var/lib/apt/lists/*
+    iputils \
+    python3 \
+    make \
+    g++ \
+    && rm -rf /var/cache/apk/*
 
 # Crear directorio de la aplicación
 WORKDIR /app
@@ -16,7 +20,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Instalar dependencias de Node.js
-# Usamos --build-from-source para better-sqlite3 por seguridad en diferentes arquitecturas
+# Alpine requiere python/make/g++ para compilar algunas librerías nativas como better-sqlite3
 RUN npm install
 
 # Copiar el resto de los archivos del proyecto
