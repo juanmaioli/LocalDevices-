@@ -6,45 +6,101 @@
     <title>LocalDevices - Escáner de Red</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #121212; color: #e0e0e0; }
-        .card { background-color: #1e1e1e; border: 1px solid #333; color: #e0e0e0; margin-bottom: 10px; }
-        .btn-scan { position: fixed; bottom: 20px; right: 20px; width: 70px; height: 70px; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,255,127,0.3); z-index: 1000; }
-        .vendor-badge { font-size: 0.75rem; background-color: #2c3e50; }
-        .mac-text { font-family: monospace; color: #00ff7f; }
-        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; flex-direction: column; align-items: center; justify-content: center; }
-        .navbar { background-color: #1e1e1e !important; border-bottom: 2px solid #00ff7f; }
+        :root {
+            --docker-blue: #2496ed;
+            --docker-dark: #0d1117;
+            --docker-card: #161b22;
+            --docker-border: #30363d;
+            --docker-text: #c9d1d9;
+            --docker-success: #2ea44f;
+        }
+        body { 
+            background-color: var(--docker-dark); 
+            color: var(--docker-text); 
+            font-family: 'Lato', sans-serif;
+        }
+        .card { background-color: var(--docker-card); border: 1px solid var(--docker-border); color: var(--docker-text); margin-bottom: 12px; border-radius: 8px; }
+        .btn-scan { 
+            position: fixed; bottom: 25px; right: 25px; width: 65px; height: 65px; 
+            border-radius: 50%; background-color: var(--docker-blue); border: none;
+            box-shadow: 0 8px 24px rgba(36, 150, 237, 0.4); z-index: 1000; color: white;
+        }
+        .btn-scan:hover { background-color: #1d63ed; }
+        .vendor-badge { font-size: 0.7rem; font-weight: 600; padding: 4px 8px; border-radius: 20px; background-color: rgba(36, 150, 237, 0.1); color: var(--docker-blue); border: 1px solid rgba(36, 150, 237, 0.2); }
+        .mac-text { font-family: 'Lato', sans-serif; color: white; }
+        .ip-text { font-weight: 400; color: white; }
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(13, 17, 23, 0.9); z-index: 2000; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .navbar { background-color: var(--docker-card) !important; border-bottom: 1px solid var(--docker-border); padding: 1rem; }
+        .navbar-brand { font-weight: 700; letter-spacing: -0.5px; }
+        
+        /* Estilos para DataTables en modo oscuro */
+        .dataTables_wrapper { color: white; }
+        .table { color: white !important; border-color: var(--docker-border) !important; font-size: 1rem; }
+        .table > :not(caption) > * > * { background-color: var(--docker-card); color: white !important; border-bottom-color: var(--docker-border); vertical-align: middle; padding: 12px 8px; }
+        .table-hover tbody tr:hover td { background-color: #1c2128 !important; color: white !important; }
+        .page-link { background-color: var(--docker-card); border-color: var(--docker-border); color: var(--docker-blue); }
+        .page-item.active .page-link { background-color: var(--docker-blue); border-color: var(--docker-blue); color: white; }
+        .dataTables_filter input, .dataTables_length select { background-color: var(--docker-dark); border: 1px solid var(--docker-border); color: white; border-radius: 4px; padding: 4px 8px; }
+        .dataTables_info { font-size: 0.85rem; color: #8b949e; }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-dark bg-dark sticky-top">
+<nav class="navbar navbar-dark sticky-top">
     <div class="container-fluid">
         <span class="navbar-brand mb-0 h1">
-            <i class="bi bi-broadcast"></i> LocalDevices
+            <i class="bi bi-box-seam me-2"></i> LocalDevices
         </span>
     </div>
 </nav>
 
-<div class="container mt-4 pb-5">
+<div class="container-fluid mt-4 pb-5">
     <div id="status-alert" class="alert alert-info d-none" role="alert"></div>
     
-    <h2 class="h5 mb-3"><i class="bi bi-list-ul"></i> Dispositivos Conocidos</h2>
-    <div id="device-list" class="row">
-        <!-- Los dispositivos se cargarán aquí -->
-        <div class="text-center mt-5">
-            <p class="text-muted">Cargando dispositivos...</p>
-        </div>
+    <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+        <h2 class="h6 text-uppercase fw-bold text-white mb-0" style="letter-spacing: 1px;">Dispositivos en red</h2>
+    </div>
+
+    <div class="table-responsive bg-dark p-3 rounded shadow-sm border border-secondary mx-2">
+        <table id="devicesTable" class="table table-hover w-100">
+            <thead>
+                <tr>
+                    <th class="text-white border-bottom-0">Icono</th>
+                    <th class="text-white border-bottom-0">Nombre / Hostname</th>
+                    <th class="text-white border-bottom-0">IP</th>
+                    <th class="text-white border-bottom-0">MAC</th>
+                    <th class="text-white border-bottom-0">Marca</th>
+                    <th class="text-white border-bottom-0">Primera Vez</th>
+                    <th class="text-white border-bottom-0 text-center">Estado</th>
+                    <th class="text-white border-bottom-0 text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- DataTables cargará los datos aquí -->
+            </tbody>
+        </table>
     </div>
 </div>
 
 <!-- Overlay de Carga -->
 <div id="loading" class="loading-overlay">
-    <div class="spinner-border text-success" style="width: 3rem; height: 3rem;" role="status">
+    <div class="spinner-border text-primary mb-4" style="width: 3.5rem; height: 3.5rem;" role="status">
         <span class="visually-hidden">Escanenando...</span>
     </div>
-    <p class="mt-3 h5">Escaneando red local...</p>
-    <p class="small text-muted text-center px-4">Esto puede tardar unos segundos dependiendo de tu red.</p>
+    <h3 class="text-white mb-2">Escaneo de Red en Curso</h3>
+    <div id="scan-terminal" class="bg-black border border-secondary rounded p-3 text-start mb-3" style="width: 90%; max-width: 500px; height: 180px; overflow-y: auto; font-family: monospace; font-size: 0.8rem; box-shadow: inset 0 0 10px rgba(0,0,0,0.5);">
+        <div id="scan-logs" class="text-success">
+            <!-- Los logs técnicos aparecerán aquí -->
+        </div>
+    </div>
+    <p id="scan-progress-text" class="small text-white-50 text-center px-4">
+        Inicializando motor de descubrimiento...
+    </p>
 </div>
 
 <!-- Botón Flotante -->
@@ -64,7 +120,112 @@
     </div>
 </div>
 
+<!-- Modal de Nmap -->
+<div class="modal fade" id="nmapModal" tabindex="-1" aria-labelledby="nmapModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="background-color: var(--docker-card); border: 1px solid var(--docker-border);">
+            <div class="modal-header" style="border-bottom: 1px solid var(--docker-border);">
+                <h5 class="modal-title text-white" id="nmapModalLabel">Escaneo de Puertos (Nmap)</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="nmap-terminal" class="p-4" style="min-height: 350px; max-height: 550px; overflow-y: auto; background-color: #1c2128; font-family: 'Lato', sans-serif;">
+                    <div id="nmap-results" class="text-white fw-bold" style="font-size: 1.1rem; white-space: pre-wrap; line-height: 1.5;"></div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--docker-border);">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Edición -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background-color: var(--docker-card); border: 1px solid var(--docker-border);">
+            <div class="modal-header" style="border-bottom: 1px solid var(--docker-border);">
+                <h5 class="modal-title text-white" id="editModalLabel">Editar Dispositivo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="edit-id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit-name" class="form-label small text-white">Nombre Personalizado</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="edit-name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit-hostname" class="form-label small text-white">Hostname (Red)</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="edit-hostname">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small text-white d-block">Dirección IP</label>
+                            <div class="d-flex align-items-center bg-dark p-2 rounded border border-secondary" style="height: 38px;">
+                                <span id="display-ip" class="ip-text flex-grow-1 small"></span>
+                                <button type="button" class="btn btn-sm text-info p-0 ms-2 btn-copy" data-target="display-ip" title="Copiar IP">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                                <input type="hidden" id="edit-ip">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small text-white d-block">Dirección MAC (ID)</label>
+                            <div class="d-flex align-items-center bg-dark p-2 rounded border border-secondary" style="height: 38px;">
+                                <span id="display-mac" class="mac-text flex-grow-1" style="font-size: 0.75rem;"></span>
+                                <button type="button" class="btn btn-sm text-info p-0 ms-2 btn-copy" data-target="display-mac" title="Copiar MAC">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                                <input type="hidden" id="edit-mac">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit-vendor" class="form-label small text-white">Fabricante</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="edit-vendor">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="edit-model" class="form-label small text-white">Modelo</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="edit-model">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="edit-status" class="form-label small text-white">Estado</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary" id="edit-status">
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <label for="edit-group" class="form-label small text-white">Grupo</label>
+                            <input type="number" class="form-control bg-dark text-white border-secondary" id="edit-group">
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <label for="edit-icon" class="form-label small text-white">Ícono</label>
+                            <input type="text" class="form-control bg-dark text-white border-secondary text-center" id="edit-icon" placeholder="📺">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer d-flex justify-content-between" style="border-top: 1px solid var(--docker-border);">
+                <button type="button" class="btn btn-outline-danger" id="btnDeleteDevice">
+                    <i class="bi bi-trash me-1"></i> Eliminar Registro
+                </button>
+                <div>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveDevice" style="background-color: var(--docker-blue);">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
