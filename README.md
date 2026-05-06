@@ -2,40 +2,42 @@
 
 Aplicación profesional de escaneo y auditoría de red local, desarrollada con **Node.js**, **Express** y **SQLite**.
 
-## 🚀 Características Principales
+## 🚀 Identidad Visual: Premium Dark
+La versión 1.3 introduce una renovación estética total diseñada para ofrecer una experiencia de usuario de alto nivel:
+- **Hero Section:** Encabezado con degradado moderno y tipografía de impacto.
+- **Favicon Dinámico:** Ícono de cohete 🚀 integrado vía SVG para una identificación rápida en el navegador.
+- **Visualización Optimizada:** Iconografía de dispositivos aumentada a **3rem** para una identificación visual instantánea.
+- **Docker Dark Style:** Interfaz coherente basada en una paleta de colores profesionales.
 
-- **🔍 Escaneo Profundo y Selectivo:** Motor basado en ARP optimizado para interfaces físicas reales. Ignora redes virtuales (Docker) para mayor velocidad y precisión.
-- **🛡️ Auditoría Nmap Integrada:** Ejecuta escaneos de puertos y servicios directamente desde la tabla de dispositivos para auditorías de seguridad rápidas.
-- **📟 Terminal Técnica en Vivo:** Overlay de escaneo con logs detallados en tiempo real, informando cada paso del proceso de descubrimiento.
-- **📊 Tabla Dinámica Avanzada:** Visualización con **DataTables**, búsqueda instantánea, paginación y ordenamiento numérico inteligente por octetos de IPv4.
-- **🛡️ Persistencia y Protección de Datos:** Lógica inteligente que evita sobrescribir hostnames conocidos con "?" cuando falla la resolución de nombres temporalmente.
-- **🏢 Base de Datos OUI IEEE Oficial:** Identificación exacta de fabricantes mediante el registro mundial de la IEEE (más de 39,000 registros).
-- **🔵 Estados de Conexión:** Clasificación visual inmediata entre dispositivos **NUEVO**, **ONLINE** u **OFFLINE**.
-- **📝 Gestión Completa (CRUD):** Personaliza nombres, asigna íconos (emojis), organiza por grupos o elimina registros obsoletos.
-- **📋 Herramientas de Copiado:** Botones rápidos para copiar IPs y MACs al portapapeles directamente desde el panel de edición.
+## ✨ Características Principales
+
+- **🔍 Escaneo Profundo y Selectivo:** Motor basado en ARP optimizado para interfaces físicas reales. Ignora redes virtuales para máxima precisión.
+- **🛡️ Auditoría Nmap Integrada:** Ejecuta escaneos de puertos y servicios directamente desde la tabla de dispositivos.
+- **📟 Terminal Técnica en Vivo:** Overlay de escaneo con logs detallados en tiempo real.
+- **📊 Tabla Dinámica Avanzada:** Visualización con **DataTables**, búsqueda instantánea y ordenamiento numérico por IPv4.
+- **🛡️ Protección de Datos:** Evita la pérdida de nombres conocidos durante fallas temporales de red.
+- **🏢 Base de Datos OUI IEEE:** Identificación exacta con más de 39,000 registros oficiales.
+- **📝 Gestión CRUD Completa:** Personaliza nombres, emojis, grupos o elimina registros.
 
 ## 🛠️ Tecnologías
 
-- **Backend:** Node.js, Express, Better-SQLite3 (consultas preparadas para bajo consumo de CPU).
-- **Network Engine:** `local-devices`, `nmap` (CLI), `ip route/neighbor`.
-- **Frontend:** HTML5, Bootstrap 5.3 (Estilo Docker Dark), jQuery, DataTables.
-- **Tipografía:** Lato (Google Fonts) para máxima legibilidad técnica.
+- **Backend:** Node.js, Express, Better-SQLite3.
+- **Network Engine:** `local-devices`, `nmap`, `ip route/neighbor`.
+- **Frontend:** HTML5, Bootstrap 5.3, DataTables, jQuery.
+- **Tipografía:** Lato (Google Fonts).
 
 ## ⚙️ Instalación y Uso
 
-1. **Instalar dependencias y herramientas:**
+1. **Instalar herramientas:**
    ```bash
    npm install
    sudo apt install nmap net-tools -y
    ```
 
-2. **Iniciar el servidor:**
+2. **Iniciar:**
    ```bash
    node server.js
    ```
 
-3. **Acceder a la app:**
-   Abre tu navegador en `http://localhost:3000`.
-
 ---
-Desarrollado con ❤️ por **Juan Gabriel Maioli**
+Desarrollado con ❤️ por **Juan Gabriel Maioli** &bull; 2026

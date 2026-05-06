@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const ipOrder = dev.ld_ip.split('.').map(num => num.padStart(3, '0')).join('');
 
             table.row.add([
-                `<div style="font-size: 1.5rem;">${dev.ld_icon || '📺'}</div>`,
+                `<div style="font-size: 3rem;">${dev.ld_icon || '📺'}</div>`,
                 `<div class="clickable-name" style="cursor: pointer;" data-mac="${dev.ld_mac}">
                     <div class="fw-bold text-white">${dev.ld_name || 'Sin nombre'}</div>
                     <div class="small" style="color: #8b949e;">${dev.ld_hostname || ''}</div>
