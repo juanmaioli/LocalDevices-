@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log
+Dockerfile
+.git
+.gitignore
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal

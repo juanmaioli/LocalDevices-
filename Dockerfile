@@ -1,13 +1,13 @@
 # Usar una imagen ultra-ligera de Node.js basada en Alpine Linux
 FROM node:20-alpine
 
-# Instalar dependencias del sistema necesarias para el escaneo de red en Alpine
-# apk es el gestor de paquetes de Alpine
+# Instalar dependencias del sistema y tini para gestión de procesos
 RUN apk add --no-cache \
     nmap \
     iproute2 \
     net-tools \
     iputils \
+    tini \
     python3 \
     make \
     g++ \
@@ -20,14 +20,19 @@ WORKDIR /app
 COPY package*.json ./
 
 # Instalar dependencias de Node.js
-# Alpine requiere python/make/g++ para compilar algunas librerías nativas como better-sqlite3
 RUN npm install
 
 # Copiar el resto de los archivos del proyecto
 COPY . .
 
+# Asegurar permisos correctos para la carpeta de datos
+RUN mkdir -p /app/data && chmod 777 /app/data
+
+# Usar tini para manejar señales y evitar reinicios con código 0
+ENTRYPOINT ["/sbin/tini", "--"]
+
 # Exponer el puerto de la API
-EXPOSE 3000
+EXPOSE 8062
 
 # Comando para iniciar la aplicación
 CMD ["node", "server.js"]

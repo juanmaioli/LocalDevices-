@@ -2,3 +2,6 @@ uploads/
 .dev/
 node_modules/
 .env
+*.sqlite
+data/
+server/data/

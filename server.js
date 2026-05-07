@@ -4,11 +4,48 @@ const findDevices = require('local-devices');
 const cors = require('cors');
 const path = require('path');
 const os = require('os');
+const fs = require('fs');
 const { execSync } = require('child_process');
 
 const app = express();
-const db = new Database('database.sqlite');
-const PORT = process.env.PORT || 3000;
+const dataDir = path.join(__dirname, 'data');
+
+console.log('-------------------------------------------');
+console.log('🚀 INICIANDO LOCALDEVICES v1.6.0');
+console.log('📂 RUTA DB:', path.join(dataDir, 'database.sqlite'));
+console.log('-------------------------------------------');
+
+// Asegurar que la carpeta de datos exista
+if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+}
+
+const DB_PATH = process.env.DATABASE_URL || path.join(dataDir, 'database.sqlite');
+const db = new Database(DB_PATH);
+const PORT = process.env.PORT || 8062;
+
+// --- Inicialización de Base de Datos (Crucial para Docker) ---
+db.exec(`
+  CREATE TABLE IF NOT EXISTS localdevices (
+    ld_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ld_ip TEXT NOT NULL,
+    ld_hostname TEXT,
+    ld_name TEXT,
+    ld_mac TEXT UNIQUE,
+    ld_status TEXT,
+    ld_icon TEXT,
+    ld_group INTEGER,
+    ld_vendor TEXT,
+    ld_model TEXT,
+    ld_first_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ld_last_seen DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS mac_brands (
+    mb_prefix TEXT PRIMARY KEY,
+    mb_brand TEXT NOT NULL
+  );
+`);
 
 // Asegurar que el PATH incluya rutas de sistema para encontrar 'arp'
 process.env.PATH = process.env.PATH + ':/usr/sbin:/sbin:/usr/bin:/bin';
@@ -123,12 +160,9 @@ app.post('/api/scan', async (req, res) => {
                 const existing = selectDeviceStmt.get(d.mac);
                 if (existing) {
                     let hostnameToUpdate = d.name ? d.name.toLowerCase() : d.name;
-                    
-                    // Si ya tenemos un hostname real y el nuevo es '?', mantenemos el viejo
                     if (existing.ld_hostname && existing.ld_hostname !== '?' && hostnameToUpdate === '?') {
                         hostnameToUpdate = existing.ld_hostname;
                     }
-                    
                     updateDeviceStmt.run(d.ip, hostnameToUpdate, vendor, 'online', d.mac);
                 } else {
                     const normalizedHost = d.name ? d.name.toLowerCase() : d.name;
@@ -141,6 +175,17 @@ app.post('/api/scan', async (req, res) => {
         res.json({ message: 'Escaneo completado', count: uniqueDevices.length });
     } catch (error) {
         res.status(500).json({ error: 'Fallo al escanear' });
+    }
+});
+
+app.post('/api/nmap', (req, res) => {
+    const { ip } = req.body;
+    if (!ip) return res.status(400).json({ error: 'IP requerida' });
+    try {
+        const result = execSync(`nmap -T4 ${ip}`).toString();
+        res.json({ output: result });
+    } catch (error) {
+        res.status(500).json({ error: 'Fallo al ejecutar Nmap' });
     }
 });
 
@@ -168,20 +213,18 @@ app.delete('/api/devices/:mac', (req, res) => {
     }
 });
 
-// Ejecutar Nmap sobre un dispositivo
-app.post('/api/nmap', (req, res) => {
-    const { ip } = req.body;
-    if (!ip) return res.status(400).json({ error: 'IP requerida' });
+// --- Manejo de errores globales ---
+process.on('uncaughtException', (err) => {
+    console.error('💥 ERROR NO CONTROLADO:', err);
+    process.exit(1);
+});
 
-    console.log(`Ejecutando Nmap sobre ${ip}...`);
-    try {
-        // Ejecutamos nmap -T4 (rápido) para escanear puertos comunes
-        const result = execSync(`nmap -T4 ${ip}`).toString();
-        res.json({ output: result });
-    } catch (error) {
-        console.error('Error al ejecutar Nmap:', error.message);
-        res.status(500).json({ error: 'Fallo al ejecutar Nmap. Asegúrate de que esté instalado.' });
-    }
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('💥 PROMESA RECHAZADA NO CONTROLADA:', reason);
+});
+
+process.on('exit', (code) => {
+    console.log(`🛑 EL PROCESO ESTÁ SALIENDO CON CÓDIGO: ${code}`);
 });
 
 app.listen(PORT, () => {
