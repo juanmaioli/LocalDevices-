@@ -166,13 +166,56 @@ document.addEventListener('DOMContentLoaded', () => {
         scanLogs.appendChild(div);
     }
 
+    async function copyToClipboard(text) {
+        if (!text) return;
+        text = text.trim();
+
+        // 1. Intentar con API moderna
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (err) {}
+        }
+
+        // 2. Fallback con execCommand (Requiere elemento visible en algunos navegadores)
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "0";
+        textArea.style.top = "0";
+        textArea.style.opacity = "0.1"; // Un poco visible para engañar al navegador
+        textArea.style.width = "1px";
+        textArea.style.height = "1px";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        let successful = false;
+        try {
+            successful = document.execCommand('copy');
+        } catch (err) {}
+        
+        document.body.removeChild(textArea);
+        if (successful) return true;
+
+        // 3. ÚLTIMO RECURSO: Prompt manual (Inalcanzable por bloqueos de seguridad)
+        window.prompt("Copiado automático bloqueado por el navegador (HTTP).\nPresione Ctrl+C y luego Enter:", text);
+        return true;
+    }
+
     $(document).on('click', '.btn-copy', function() {
-        const targetId = $(this).data('target');
-        const text = document.getElementById(targetId).textContent;
-        navigator.clipboard.writeText(text).then(() => {
-            const originalHtml = $(this).html();
-            $(this).html('<i class="bi bi-check2 text-success"></i>');
-            setTimeout(() => { $(this).html(originalHtml); }, 2000);
+        const $btn = $(this);
+        const originalHtml = $btn.html();
+        const targetId = $btn.data('target');
+        const element = document.getElementById(targetId);
+        
+        if (!element) return;
+        const text = element.textContent;
+        
+        copyToClipboard(text).then(() => {
+            $btn.html('<i class="bi bi-check2 text-success"></i>');
+            setTimeout(() => { $btn.html(originalHtml); }, 2000);
         });
     });
 
@@ -272,8 +315,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="fw-bold text-white">${dev.ld_name || 'Sin nombre'}</div>
                     <div class="small" style="color: #8b949e;">${dev.ld_hostname || ''}</div>
                 </div>`,
-                `<span style="display:none;">${ipOrder}</span><span class="text-white">${dev.ld_ip}</span>`,
-                `<span class="mac-text text-white">${dev.ld_mac}</span>`,
+                `<div class="d-flex align-items-center gap-2">
+                    <span style="display:none;">${ipOrder}</span>
+                    <span class="text-white">${dev.ld_ip}</span>
+                    <button class="btn btn-link p-0 text-info btn-copy" data-text="${dev.ld_ip}"><i class="bi bi-clipboard" style="font-size: 0.8rem;"></i></button>
+                </div>`,
+                `<div class="d-flex align-items-center gap-2">
+                    <span class="mac-text text-white">${dev.ld_mac}</span>
+                    <button class="btn btn-link p-0 text-info btn-copy" data-text="${dev.ld_mac}"><i class="bi bi-clipboard" style="font-size: 0.8rem;"></i></button>
+                </div>`,
                 `<span class="text-white">${dev.ld_vendor || 'Desconocido'}</span>`,
                 `<span class="text-white small">${formatDate(dev.ld_first_seen)}</span>`,
                 `<span class="badge ${statusClass}" style="min-width: 70px;">${statusLabel}</span>`,

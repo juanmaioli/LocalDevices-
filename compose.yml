@@ -6,7 +6,7 @@ services:
     network_mode: host
     init: true
     environment:
-      - PORT=3000
+      - PORT=8062
     volumes:
       # Montamos la CARPETA de datos local del host
       - ./server/data:/app/data
