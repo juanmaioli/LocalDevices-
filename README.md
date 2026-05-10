@@ -1,66 +1,63 @@
-# 📡 LocalDevices v1.6.0
+# 🚀 LocalDevices v1.7.0
 
-Suite profesional de escaneo, auditoría y análisis de red local, desarrollada con **Node.js**, **Express** y **SQLite**.
+[![Docker](https://img.shields.io/badge/Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg?style=for-the-badge)](https://opensource.org/licenses/ISC)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Version-1.6.0-blue?style=for-the-badge&logo=appveyor" />
-  <img src="https://img.shields.io/badge/Node.js-20+-green?style=for-the-badge&logo=node.js" />
-  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker" />
-  <img src="https://img.shields.io/badge/License-ISC-orange?style=for-the-badge" />
-</p>
-
-## 🚀 Novedades de la v1.6.0
-Esta versión marca un hito en la robustez y facilidad de despliegue del sistema:
-- **🗄️ Auto-inicialización de DB:** El sistema ahora crea y configura automáticamente la base de datos SQLite si no existe.
-- **🛡️ Gestión de Procesos con Tini:** Integración de `tini` en el contenedor Docker para un manejo correcto de señales y evitar procesos zombie.
-- **📂 Persistencia Mejorada:** Nueva estructura de volúmenes orientada a carpetas (`server/data`) para una gestión de datos más limpia en Docker.
-- **⚡ Puerto Configurable:** Cambio del puerto por defecto a `8062` y soporte para variables de entorno.
-- **💥 Resiliencia:** Manejo de errores globales para prevenir caídas inesperadas del servidor.
-
-## ✨ Características Principales
-
-- **🔍 Escaneo Profundo:** Motor basado en ARP optimizado para interfaces físicas reales.
-- **🛡️ Auditoría Nmap Integrada:** Escaneo de puertos y servicios directamente desde la interfaz.
-- **📟 Terminal en Vivo:** Feedback técnico en tiempo real durante el proceso de descubrimiento.
-- **📊 Dashboard & Reportes:** Análisis visual con Chart.js y exportación avanzada con DataTables.
-- **🏢 Base de Datos OUI:** Identificación de fabricantes con más de 39,000 registros oficiales.
-- **📝 Gestión Personalizada:** Edición de nombres, íconos y grupos para cada dispositivo.
-
-## 🛠️ Stack Tecnológico
-
-- **Backend:** Node.js, Express, Better-SQLite3.
-- **Frontend:** HTML5, Bootstrap 5.3 (Dark Mode ready), DataTables, jQuery.
-- **Infraestructura:** Docker (Alpine), Docker Compose.
-
-## 🐳 Despliegue con Docker (Recomendado)
-
-La forma más rápida y segura de ejecutar LocalDevices es mediante Docker Compose:
-
-```bash
-docker compose up -d --build
-```
-
-> [!IMPORTANT]
-> El contenedor utiliza `network_mode: host`. Esto es estrictamente necesario para que las herramientas de red (ARP/Nmap) tengan acceso directo a la interfaz física del host y puedan descubrir dispositivos correctamente.
-
-## ⚙️ Instalación Manual
-
-Si prefieres ejecutarlo nativamente en Linux:
-
-1. **Requisitos:**
-   ```bash
-   sudo apt install nmap net-tools -y
-   ```
-
-2. **Instalación:**
-   ```bash
-   npm install
-   ```
-
-3. **Ejecución:**
-   ```bash
-   node server.js
-   ```
+**LocalDevices** es una suite profesional de escaneo, auditoría y análisis de red local diseñada para ejecutarse en entornos Dockerizados basados en Alpine Linux. Permite el descubrimiento dinámico de dispositivos, identificación de fabricantes y auditoría de puertos de forma rápida y visual.
 
 ---
-Desarrollado con ❤️ por **Juan Gabriel Maioli** &bull; 2026
+
+## 🌟 Novedades en v1.7.0
+
+- 🔐 **Soporte HTTPS Nativo:** Integración completa con certificados SSL (CRT/KEY) para un entorno de navegación seguro.
+- 📋 **Portapapeles Inteligente:** Sistema híbrido de copiado (Auto + Fallback Manual) que supera las restricciones de seguridad en redes locales (HTTP) y el bloqueo de foco en modales.
+- ⚡ **Acceso Rápido:** Nuevos botones de copiado directo de IP y MAC en la tabla principal.
+- 🌐 **URL Personalizada:** Configurado para responder bajo el dominio `https://drawers.docker:8082`.
+
+---
+
+## 🛠️ Características Principales
+
+1.  **🔍 Descubrimiento Multi-Rango:** Escaneo automático de todas las interfaces de red IPv4 activas.
+2.  **🏭 Identificación de Fabricantes:** Resolución de marcas basada en prefijos de direcciones MAC.
+3.  **🛡️ Auditoría con Nmap:** Ejecución de escaneos de puertos directamente desde la interfaz web.
+4.  **🌓 Modo Oscuro/Claro:** Interfaz moderna y adaptable con persistencia de tema.
+5.  **📊 Dashboard Estadístico:** Gráficos en tiempo real sobre el estado de la red y fabricantes predominantes.
+6.  **🐳 Optimizado para Docker:** Imagen ultra-ligera basada en Alpine con gestión de señales vía `tini`.
+
+---
+
+## 🚀 Instalación Rápida
+
+### Requisitos Previos
+- Docker y Docker Compose instalados.
+- Certificados SSL en la carpeta `./.dev` (`apache.crt` y `apache.key`).
+
+### Despliegue
+```bash
+# Construir e iniciar el contenedor
+docker compose build
+docker compose up -d
+```
+
+La aplicación estará disponible en:
+👉 **[https://drawers.docker:8082](https://drawers.docker:8082)**
+
+---
+
+## ⚙️ Estructura del Proyecto
+
+- `server.js`: Servidor Express con soporte híbrido HTTP/HTTPS y base de datos SQLite.
+- `client/`: Interfaz web moderna (HTML5, Bootstrap 5.3, DataTables).
+- `Dockerfile`: Configuración de imagen optimizada (Alpine + Node 20).
+- `.dev/`: Almacén de certificados y persistencia de desarrollo.
+
+---
+
+## 👤 Autor
+
+Desarrollado con ❤️ por **Juan Gabriel Maioli** (2026).
+
+---
+*Nota: Este proyecto está diseñado para uso en redes locales controladas. Asegúrese de tener permisos para realizar escaneos de red.*

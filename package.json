@@ -1,6 +1,6 @@
 {
   "name": "localdevices",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Suite profesional de escaneo, auditoría y análisis de red local con soporte Docker (Alpine)",
   "main": "index.js",
   "scripts": {

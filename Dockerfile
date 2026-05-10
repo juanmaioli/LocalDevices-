@@ -32,7 +32,7 @@ RUN mkdir -p /app/data && chmod 777 /app/data
 ENTRYPOINT ["/sbin/tini", "--"]
 
 # Exponer el puerto de la API
-EXPOSE 8062
+EXPOSE 8082
 
 # Comando para iniciar la aplicación
 CMD ["node", "server.js"]

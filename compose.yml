@@ -6,10 +6,12 @@ services:
     network_mode: host
     init: true
     environment:
-      - PORT=8062
+      - PORT=8082
     volumes:
       # Montamos la CARPETA de datos local del host
       - ./server/data:/app/data
+      # Montamos los certificados SSL
+      - ./.dev:/app/certs
     logging:
       driver: "json-file"
       options:

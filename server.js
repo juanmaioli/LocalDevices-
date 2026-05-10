@@ -1,4 +1,5 @@
 const express = require('express');
+const https = require('https');
 const Database = require('better-sqlite3');
 const findDevices = require('local-devices');
 const cors = require('cors');
@@ -9,6 +10,7 @@ const { execSync } = require('child_process');
 
 const app = express();
 const dataDir = path.join(__dirname, 'data');
+const certsDir = path.join(__dirname, 'certs');
 
 console.log('-------------------------------------------');
 console.log('🚀 INICIANDO LOCALDEVICES v1.6.0');
@@ -22,9 +24,26 @@ if (!fs.existsSync(dataDir)) {
 
 const DB_PATH = process.env.DATABASE_URL || path.join(dataDir, 'database.sqlite');
 const db = new Database(DB_PATH);
-const PORT = process.env.PORT || 8062;
+const PORT = process.env.PORT || 8082;
 
-// --- Inicialización de Base de Datos (Crucial para Docker) ---
+// --- Configuración de SSL/HTTPS ---
+let server;
+const certPath = path.join(certsDir, 'apache.crt');
+const keyPath = path.join(certsDir, 'apache.key');
+
+if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
+    const options = {
+        key: fs.readFileSync(keyPath),
+        cert: fs.readFileSync(certPath)
+    };
+    server = https.createServer(options, app);
+    console.log('🔐 SSL Detectado: Iniciando en modo HTTPS');
+} else {
+    server = app;
+    console.log('⚠️ SSL No detectado: Iniciando en modo HTTP');
+}
+
+// --- Inicialización de Base de Datos ---
 db.exec(`
   CREATE TABLE IF NOT EXISTS localdevices (
     ld_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,14 +66,13 @@ db.exec(`
   );
 `);
 
-// Asegurar que el PATH incluya rutas de sistema para encontrar 'arp'
 process.env.PATH = process.env.PATH + ':/usr/sbin:/sbin:/usr/bin:/bin';
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static('client'));
 
-// --- Sentencias Preparadas (Optimizadas fuera del loop) ---
+// --- Sentencias Preparadas ---
 const selectBrandStmt = db.prepare('SELECT mb_brand FROM mac_brands WHERE mb_prefix = ?');
 const selectDeviceStmt = db.prepare('SELECT ld_mac, ld_hostname FROM localdevices WHERE ld_mac = ?');
 const updateDeviceStmt = db.prepare(`
@@ -68,16 +86,12 @@ const insertDeviceStmt = db.prepare(`
 `);
 const markAllOfflineStmt = db.prepare("UPDATE localdevices SET ld_status = 'offline'");
 
-// --- Lógica de Base de Datos ---
-
 const getVendor = (mac) => {
     if (!mac) return 'Desconocido';
     const prefix = mac.replace(/:/g, '').substring(0, 6).toUpperCase();
     const row = selectBrandStmt.get(prefix);
     return row ? row.mb_brand : 'Desconocido';
 };
-
-// --- Utilidades de Red ---
 
 const getNetworkRanges = () => {
     const interfaces = os.networkInterfaces();
@@ -103,57 +117,39 @@ const getGatewayForced = () => {
         const gwIpMatch = routeOut.match(/default via ([\d.]+)/);
         if (!gwIpMatch) return null;
         const ip = gwIpMatch[1];
-        
         try { execSync(`ping -c 1 -W 1 ${ip}`); } catch(e) {}
-
         const neighOut = execSync(`ip neighbor show ${ip}`).toString();
         const macMatch = neighOut.match(/lladdr ([:a-fA-F\d]+)/);
         if (!macMatch) return { ip, mac: null, name: 'Gateway (Router)' };
-
         return { ip, mac: macMatch[1], name: 'Gateway (Router)' };
-    } catch (e) {
-        return null;
-    }
+    } catch (e) { return null; }
 };
-
-// --- Endpoints ---
 
 app.get('/api/devices', (req, res) => {
     try {
         const devices = db.prepare('SELECT * FROM localdevices ORDER BY ld_last_seen DESC').all();
         res.json(devices);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 app.post('/api/scan', async (req, res) => {
-    console.log('Iniciando escaneo optimizado...');
     try {
         markAllOfflineStmt.run();
-
         const ranges = getNetworkRanges();
         let allDevices = [];
-        
-        // Escaneo secuencial de rangos para no saturar procesos
         for (const range of ranges) {
             try {
                 const found = await findDevices({ address: range, timeout: 5 }); 
                 allDevices = allDevices.concat(found);
-            } catch (e) {
-                console.error(`Error en rango ${range}:`, e.message);
-            }
+            } catch (e) {}
         }
-
         const forcedGw = getGatewayForced();
         if (forcedGw && forcedGw.mac) {
             if (!allDevices.some(d => d.mac && d.mac.toLowerCase() === forcedGw.mac.toLowerCase())) {
                 allDevices.push(forcedGw);
             }
         }
-
         const uniqueDevices = Array.from(new Map(allDevices.filter(d => d.mac).map(d => [d.mac.toLowerCase(), d])).values());
-        
         const transaction = db.transaction((devs) => {
             for (const d of devs) {
                 const vendor = getVendor(d.mac);
@@ -170,12 +166,9 @@ app.post('/api/scan', async (req, res) => {
                 }
             }
         });
-        
         transaction(uniqueDevices);
         res.json({ message: 'Escaneo completado', count: uniqueDevices.length });
-    } catch (error) {
-        res.status(500).json({ error: 'Fallo al escanear' });
-    }
+    } catch (error) { res.status(500).json({ error: 'Fallo al escanear' }); }
 });
 
 app.post('/api/nmap', (req, res) => {
@@ -184,9 +177,7 @@ app.post('/api/nmap', (req, res) => {
     try {
         const result = execSync(`nmap -T4 ${ip}`).toString();
         res.json({ output: result });
-    } catch (error) {
-        res.status(500).json({ error: 'Fallo al ejecutar Nmap' });
-    }
+    } catch (error) { res.status(500).json({ error: 'Fallo al ejecutar Nmap' }); }
 });
 
 app.put('/api/devices/:mac', (req, res) => {
@@ -199,21 +190,16 @@ app.put('/api/devices/:mac', (req, res) => {
             WHERE ld_mac = ?
         `).run(ld_ip, ld_hostname, ld_name, ld_vendor, ld_model, ld_status, ld_group, ld_icon, mac);
         res.json({ message: 'Actualizado' });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 app.delete('/api/devices/:mac', (req, res) => {
     try {
         db.prepare('DELETE FROM localdevices WHERE ld_mac = ?').run(req.params.mac);
         res.json({ message: 'Eliminado' });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-// --- Manejo de errores globales ---
 process.on('uncaughtException', (err) => {
     console.error('💥 ERROR NO CONTROLADO:', err);
     process.exit(1);
@@ -227,6 +213,8 @@ process.on('exit', (code) => {
     console.log(`🛑 EL PROCESO ESTÁ SALIENDO CON CÓDIGO: ${code}`);
 });
 
-app.listen(PORT, () => {
-    console.log(`🚀 Servidor optimizado en http://localhost:${PORT}`);
+server.listen(PORT, () => {
+    const protocol = (typeof https !== 'undefined' && server instanceof https.Server) ? 'https' : 'http';
+    const host = protocol === 'https' ? 'drawers.docker' : 'localhost';
+    console.log(`🚀 Servidor optimizado en ${protocol}://${host}:${PORT}`);
 });
