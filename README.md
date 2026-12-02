@@ -1,4 +1,4 @@
-# 🚀 LocalDevices v1.7.0
+# 🚀 LocalDevices v1.7.1
 
 [![Docker](https://img.shields.io/badge/Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
@@ -8,7 +8,12 @@
 
 ---
 
-## 🌟 Novedades en v1.7.0
+## 🌟 Novedades en v1.7.1
+
+- 🔒 **Seguridad en Dependencias:** Actualización de `body-parser` (CVE-2026-12590), `proxy-addr` y `qs` para mitigar vulnerabilidades críticas, altas y moderadas.
+- 🧹 **Mantenimiento:** Inclusión de `GEMINI.md` en `.gitignore` y sincronización de `package-lock.json`.
+
+## ✨ Destacado de v1.7.0
 
 - 🔐 **Soporte HTTPS Nativo:** Integración completa con certificados SSL (CRT/KEY) para un entorno de navegación seguro.
 - 📋 **Portapapeles Inteligente:** Sistema híbrido de copiado (Auto + Fallback Manual) que supera las restricciones de seguridad en redes locales (HTTP) y el bloqueo de foco en modales.
