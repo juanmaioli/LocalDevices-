@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $(document).on('click', '.btn-nmap', async function() {
         const ip = $(this).data('ip');
-        nmapResults.innerHTML = `Ejecutando nmap sobre ${ip}...`;
+        nmapResults.textContent = `Ejecutando nmap sobre ${ip}...`;
         nmapModal.show();
         try {
             const response = await fetch('/api/nmap', {
@@ -236,9 +236,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ ip })
             });
             const data = await response.json();
-            if (response.ok) nmapResults.innerHTML = data.output;
+            if (response.ok) nmapResults.textContent = data.output ?? '';
         } catch (error) {
-            nmapResults.innerHTML = `Error: ${error.message}`;
+            nmapResults.textContent = `Error: ${error.message}`;
         }
     });
 
