@@ -1,9 +1,11 @@
 {
   "name": "localdevices",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Suite profesional de escaneo, auditoría y análisis de red local con soporte Docker (Alpine)",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
+    "start": "bun server.js",
+    "dev": "bun --watch server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -11,7 +13,6 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "better-sqlite3": "^12.9.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",

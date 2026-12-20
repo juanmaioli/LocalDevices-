@@ -1,6 +1,6 @@
 const express = require('express');
 const https = require('https');
-const Database = require('better-sqlite3');
+const { Database } = require('bun:sqlite');
 const findDevices = require('local-devices');
 const cors = require('cors');
 const path = require('path');
@@ -13,7 +13,7 @@ const dataDir = path.join(__dirname, 'data');
 const certsDir = path.join(__dirname, 'certs');
 
 console.log('-------------------------------------------');
-console.log('🚀 INICIANDO LOCALDEVICES v1.6.0');
+console.log('🚀 INICIANDO LOCALDEVICES v1.8.0');
 console.log('📂 RUTA DB:', path.join(dataDir, 'database.sqlite'));
 console.log('-------------------------------------------');
 
@@ -159,9 +159,9 @@ app.post('/api/scan', async (req, res) => {
                     if (existing.ld_hostname && existing.ld_hostname !== '?' && hostnameToUpdate === '?') {
                         hostnameToUpdate = existing.ld_hostname;
                     }
-                    updateDeviceStmt.run(d.ip, hostnameToUpdate, vendor, 'online', d.mac);
+                    updateDeviceStmt.run(d.ip, hostnameToUpdate ?? null, vendor, 'online', d.mac);
                 } else {
-                    const normalizedHost = d.name ? d.name.toLowerCase() : d.name;
+                    const normalizedHost = d.name ? d.name.toLowerCase() : null;
                     insertDeviceStmt.run(d.ip, normalizedHost, normalizedHost, '📺', d.mac, vendor, 'nuevo');
                 }
             }
@@ -188,7 +188,17 @@ app.put('/api/devices/:mac', (req, res) => {
             UPDATE localdevices 
             SET ld_ip = ?, ld_hostname = ?, ld_name = ?, ld_vendor = ?, ld_model = ?, ld_status = ?, ld_group = ?, ld_icon = ?
             WHERE ld_mac = ?
-        `).run(ld_ip, ld_hostname, ld_name, ld_vendor, ld_model, ld_status, ld_group, ld_icon, mac);
+        `).run(
+            ld_ip ?? null,
+            ld_hostname ?? null,
+            ld_name ?? null,
+            ld_vendor ?? null,
+            ld_model ?? null,
+            ld_status ?? null,
+            ld_group ?? null,
+            ld_icon ?? null,
+            mac
+        );
         res.json({ message: 'Actualizado' });
     } catch (error) { res.status(500).json({ error: error.message }); }
 });

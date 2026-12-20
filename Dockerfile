@@ -1,5 +1,5 @@
-# Usar una imagen ultra-ligera de Node.js basada en Alpine Linux
-FROM node:20-alpine
+# Usar una imagen ultra-ligera de Bun basada en Alpine Linux
+FROM oven/bun:1-alpine
 
 # Instalar dependencias del sistema y tini para gestión de procesos
 RUN apk add --no-cache \
@@ -8,19 +8,16 @@ RUN apk add --no-cache \
     net-tools \
     iputils \
     tini \
-    python3 \
-    make \
-    g++ \
     && rm -rf /var/cache/apk/*
 
 # Crear directorio de la aplicación
 WORKDIR /app
 
 # Copiar archivos de dependencias
-COPY package*.json ./
+COPY package.json bun.lock ./
 
-# Instalar dependencias de Node.js
-RUN npm install
+# Instalar dependencias con Bun
+RUN bun install --frozen-lockfile --production
 
 # Copiar el resto de los archivos del proyecto
 COPY . .
@@ -35,4 +32,4 @@ ENTRYPOINT ["/sbin/tini", "--"]
 EXPOSE 8082
 
 # Comando para iniciar la aplicación
-CMD ["node", "server.js"]
+CMD ["bun", "server.js"]

@@ -1,12 +1,18 @@
-# 🚀 LocalDevices v1.7.1
+# 🚀 LocalDevices v1.8.0
 
 [![Docker](https://img.shields.io/badge/Docker-2496ed?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Bun](https://img.shields.io/badge/Bun-000000?style=for-the-badge&logo=bun&logoColor=white)](https://bun.sh/)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg?style=for-the-badge)](https://opensource.org/licenses/ISC)
 
 **LocalDevices** es una suite profesional de escaneo, auditoría y análisis de red local diseñada para ejecutarse en entornos Dockerizados basados en Alpine Linux. Permite el descubrimiento dinámico de dispositivos, identificación de fabricantes y auditoría de puertos de forma rápida y visual.
 
 ---
+
+## 🥟 Novedades en v1.8.0
+
+- ⚡ **Migración a Bun:** Runtime migrado de Node.js a **Bun** (`bun start` y `bun dev` con recarga nativa).
+- 🗄️ **SQLite Nativo (`bun:sqlite`):** Reemplazo de `better-sqlite3` por el módulo nativo de Bun, eliminando dependencias de compilación C++.
+- 🐳 **Imagen Docker más liviana:** Base actualizada a `oven/bun:1-alpine` sin `python3`, `make` ni `g++`, con `bun.lock`.
 
 ## 🌟 Novedades en v1.7.1
 
@@ -39,7 +45,19 @@
 - Docker y Docker Compose instalados.
 - Certificados SSL en la carpeta `./.dev` (`apache.crt` y `apache.key`).
 
-### Despliegue
+### Desarrollo Local (Bun)
+```bash
+# Instalar dependencias
+bun install
+
+# Iniciar servidor
+bun start
+
+# Modo desarrollo con recarga automática
+bun dev
+```
+
+### Despliegue con Docker
 ```bash
 # Construir e iniciar el contenedor
 docker compose build
@@ -53,9 +71,9 @@ La aplicación estará disponible en:
 
 ## ⚙️ Estructura del Proyecto
 
-- `server.js`: Servidor Express con soporte híbrido HTTP/HTTPS y base de datos SQLite.
+- `server.js`: Servidor Express sobre Bun con soporte híbrido HTTP/HTTPS y base de datos SQLite nativa (`bun:sqlite`).
 - `client/`: Interfaz web moderna (HTML5, Bootstrap 5.3, DataTables).
-- `Dockerfile`: Configuración de imagen optimizada (Alpine + Node 20).
+- `Dockerfile`: Configuración de imagen optimizada (Alpine + Bun 1).
 - `.dev/`: Almacén de certificados y persistencia de desarrollo.
 
 ---
